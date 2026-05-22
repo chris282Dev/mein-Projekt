@@ -108,8 +108,9 @@
 <script>
   // ─── KARTE INITIALISIEREN ───────────────────────────────────────────────
   // Lake Hillen bei Rörvik, Sävsjö Municipality, Jönköping County
+  // Rörvik Zentrum: 57.239°N, 14.578°E – Hillen liegt direkt nördlich davon
   const map = L.map('map', {
-    center: [57.428, 14.458],
+    center: [57.247, 14.573],
     zoom: 14,
     zoomControl: true
   });
@@ -182,7 +183,7 @@
 
   const spots = [
     {
-      lat: 57.435, lng: 14.452,
+      lat: 57.252, lng: 14.567,
       icon: icons.hecht,
       html: popup(1, 'Nordbay – Schilfkante',
         ['Hecht'],
@@ -193,7 +194,7 @@
       )
     },
     {
-      lat: 57.438, lng: 14.463,
+      lat: 57.255, lng: 14.578,
       icon: icons.barsch,
       html: popup(2, 'Nordost – Steinstruktur',
         ['Barsch'],
@@ -204,7 +205,7 @@
       )
     },
     {
-      lat: 57.432, lng: 14.470,
+      lat: 57.249, lng: 14.585,
       icon: icons.zander,
       html: popup(3, 'Ostkante – Tiefenabfall',
         ['Zander'],
@@ -215,18 +216,18 @@
       )
     },
     {
-      lat: 57.428, lng: 14.455,
+      lat: 57.245, lng: 14.570,
       icon: icons.mix,
       html: popup(4, 'Seeeinschnürung – Durchzugszone',
         ['Hecht', 'Barsch'],
         '1 – 4 m',
-        'Flut/Ebbe der Aktivität – Früh & Abend',
+        'Früh & Abend',
         'Spinnfischen, Blinker 10–20g, Gummifisch',
-        'Engste Stelle des Sees. Fisch zieht aktiv durch. Einer der besten Spots! Verschiedene Köder ausprobieren, Strömungseffekt nutzen.'
+        'Engste Stelle des Sees. Fisch zieht aktiv durch. Einer der besten Spots! Verschiedene Köder ausprobieren.'
       )
     },
     {
-      lat: 57.422, lng: 14.450,
+      lat: 57.239, lng: 14.565,
       icon: icons.hecht,
       html: popup(5, 'Südbay – Krautkante',
         ['Hecht'],
@@ -237,7 +238,7 @@
       )
     },
     {
-      lat: 57.420, lng: 14.462,
+      lat: 57.237, lng: 14.577,
       icon: icons.zander,
       html: popup(6, 'Südosttiefe – Zanderkessel',
         ['Zander'],
@@ -248,7 +249,7 @@
       )
     },
     {
-      lat: 57.430, lng: 14.444,
+      lat: 57.247, lng: 14.559,
       icon: icons.all,
       html: popup(7, 'Westufer – Multifunktionsspot',
         ['Hecht', 'Barsch', 'Zander'],
@@ -259,7 +260,7 @@
       )
     },
     {
-      lat: 57.436, lng: 14.455,
+      lat: 57.253, lng: 14.570,
       icon: icons.barsch,
       html: popup(8, 'Nordbecken Mitte – Barschschwarm',
         ['Barsch'],
@@ -270,14 +271,14 @@
       )
     },
     {
-      lat: 57.424, lng: 14.455,
+      lat: 57.241, lng: 14.570,
       icon: icons.hecht,
       html: popup(9, 'Südzufluss – Hechtlauer',
         ['Hecht'],
         '0,5 – 2,5 m',
         'Nach Regen, Morgen',
         'Jerkbait, Twitch-Köder, Chatterbait',
-        'Bereich nahe Seezufluss im Süden (falls vorhanden). Hecht steht oft hier auf lauernde Position. Kurze zackige Köderführung.'
+        'Bereich nahe Seezufluss im Süden. Hecht steht oft hier auf lauernde Position. Kurze zackige Köderführung.'
       )
     },
   ];
@@ -292,8 +293,8 @@
   // Blaue Kreise = tiefere Bereiche, Grüne = Flachwasser
 
   const tiefzonen = [
-    { lat: 57.436, lng: 14.460, r: 120, label: 'Tiefzone Nord\nca. 4–7 m' },
-    { lat: 57.421, lng: 14.460, r: 130, label: 'Tiefzone Süd\nca. 5–9 m' },
+    { lat: 57.253, lng: 14.575, r: 120, label: 'Tiefzone Nord\nca. 4–7 m' },
+    { lat: 57.238, lng: 14.575, r: 130, label: 'Tiefzone Süd\nca. 5–9 m' },
   ];
   tiefzonen.forEach(z => {
     L.circle([z.lat, z.lng], {
@@ -303,9 +304,9 @@
   });
 
   const flachzonen = [
-    { lat: 57.435, lng: 14.451, r: 80,  label: 'Flachwasser\nca. 0,5–2 m' },
-    { lat: 57.422, lng: 14.449, r: 90,  label: 'Flachwasser\nca. 0,5–3 m' },
-    { lat: 57.429, lng: 14.455, r: 55,  label: 'Durchzug\nca. 1–4 m' },
+    { lat: 57.252, lng: 14.566, r: 80,  label: 'Flachwasser\nca. 0,5–2 m' },
+    { lat: 57.239, lng: 14.564, r: 90,  label: 'Flachwasser\nca. 0,5–3 m' },
+    { lat: 57.246, lng: 14.570, r: 55,  label: 'Durchzug\nca. 1–4 m' },
   ];
   flachzonen.forEach(z => {
     L.circle([z.lat, z.lng], {
@@ -320,7 +321,7 @@
     html: `<div style="font-size:22px; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.5));">&#x1F6A3;</div>`,
     iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -16]
   });
-  L.marker([57.427, 14.453], { icon: bootsIcon })
+  L.marker([57.240, 14.572], { icon: bootsIcon })
     .addTo(map)
     .bindPopup('<b>&#x1F6A3; Hillenplatsen / Bootszugang</b><br>Öffentlicher Seezugang Rörvik<br><small>Parkmöglichkeit lt. Sävsjö Kommun</small>');
 
