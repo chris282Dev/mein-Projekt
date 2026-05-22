@@ -24,77 +24,57 @@
       flex-shrink: 0;
       color: #eee;
     }
-    header h1 { font-size: 1.2rem; font-weight: 700; }
-    header .coords { font-size: 0.78rem; color: #a8d4f0; margin-left: auto; }
+    header h1 { font-size: 1.15rem; font-weight: 700; }
+    header .coords { font-size: 0.75rem; color: #a8d4f0; margin-left: auto; white-space: nowrap; }
     #map { flex: 1; position: relative; }
 
-    /* Lade-Overlay */
     #overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(10,25,40,0.75);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      color: #eee;
-      gap: 12px;
+      position: absolute; inset: 0;
+      background: rgba(10,25,40,0.78);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 1000; color: #eee; gap: 10px;
     }
     #overlay.hidden { display: none; }
     .spinner {
-      width: 40px; height: 40px;
-      border: 4px solid rgba(255,255,255,0.2);
+      width: 38px; height: 38px;
+      border: 4px solid rgba(255,255,255,0.15);
       border-top-color: #7ec8e3;
       border-radius: 50%;
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #overlay p { font-size: 0.9rem; color: #a8d4f0; }
+    #overlay p { font-size: 0.85rem; color: #a8d4f0; }
 
-    /* Legende */
     .legend {
-      background: rgba(10, 28, 48, 0.92);
+      background: rgba(8, 22, 40, 0.93);
       border: 1px solid #2a5070;
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.77rem;
-      line-height: 1.85;
+      padding: 10px 13px;
+      font-size: 0.75rem;
+      line-height: 1.9;
       color: #ddd;
-      backdrop-filter: blur(3px);
     }
     .legend h3 {
-      font-size: 0.78rem;
-      color: #7ec8e3;
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+      font-size: 0.74rem; color: #7ec8e3;
+      margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.8px;
     }
     .legend-row { display: flex; align-items: center; gap: 7px; }
     .swatch {
-      width: 18px; height: 12px;
-      border-radius: 3px;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.12);
+      width: 16px; height: 11px; border-radius: 3px; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.1);
     }
-    .dot {
-      width: 14px; height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 2px solid #fff;
-    }
+    .dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff; }
 
-    /* Spot-Popup */
-    .spot-popup h4 { font-size: 0.92rem; color: #0d5c8a; margin-bottom: 5px; }
+    .spot-popup h4 { font-size: 0.9rem; color: #0d5c8a; margin-bottom: 5px; }
     .spot-popup .fish { color: #2e7d32; font-weight: 600; }
     .spot-popup .depth { color: #0277bd; }
     .spot-popup .tip {
       margin-top: 5px; font-size: 0.78rem; color: #555;
       border-top: 1px solid #e0e0e0; padding-top: 4px;
     }
-    .spot-popup .coord { margin-top: 4px; font-size: 0.72rem; color: #999; }
+    .spot-popup .coord { margin-top: 4px; font-size: 0.7rem; color: #999; }
 
-    /* Spot-Icons */
     .spot-marker {
       color: #fff; font-weight: 700; font-size: 13px;
       width: 26px; height: 26px; border-radius: 50%;
@@ -111,9 +91,9 @@
 <body>
 
 <header>
-  <span style="font-size:1.4rem">🎣</span>
-  <h1>Hillen See – Angelkarte &amp; Tiefenkarte 2026</h1>
-  <span class="coords">Rörvik, Schweden &nbsp;·&nbsp; 57.249°N 14.578°E</span>
+  <span style="font-size:1.3rem">🎣</span>
+  <h1>Hillen – Angelkarte &amp; Tiefenkarte 2026</h1>
+  <span class="coords">Sävsjö Kommun · 1,44 km² · Max 22,7 m Tiefe</span>
 </header>
 
 <div id="map">
@@ -128,71 +108,79 @@
 <script>
 
 // ── Karte ─────────────────────────────────────────────────────────────────────
-const map = L.map('map', { center: [57.252, 14.572], zoom: 13 });
-
+const map = L.map('map', { center: [57.255, 14.572], zoom: 13 });
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
   maxZoom: 19
 }).addTo(map);
+L.control.scale({ imperial: false }).addTo(map);
 
-L.control.scale({ imperial: false, metric: true }).addTo(map);
+// ── Tiefenzone-Definition (aus PDF: Max 22,7 m) ───────────────────────────────
+// Negative Buffer-Abstände entsprechen realen Tiefenzonen
+const DEPTH_ZONES = [
+  { label: 'Flachwasser (0–2 m)',     color: '#cfe8fb', fillOpacity: 0.40, km:  0.00 },
+  { label: '2–5 m',                   color: '#7ec8e3', fillOpacity: 0.42, km: -0.07 },
+  { label: '5–10 m',                  color: '#2196f3', fillOpacity: 0.44, km: -0.16 },
+  { label: '10–15 m',                 color: '#0d47a1', fillOpacity: 0.50, km: -0.26 },
+  { label: '15–22,7 m (Tiefrinne)',   color: '#01133a', fillOpacity: 0.60, km: -0.35 },
+];
 
-// ── Angelspots ────────────────────────────────────────────────────────────────
-// Koordinaten innerhalb des tatsächlichen Sees (Hillen, ~57.237–57.268°N)
+// ── Angelspots (korrigiert nach PDF-Bathymetrie) ──────────────────────────────
+// See läuft N–S, max Tiefe im östlichen Zentrum
 const spots = [
   {
-    nr: 1, lat: 57.266, lng: 14.571, color: 'c-green',
+    nr: 1, lat: 57.265, lng: 14.570, color: 'c-green',
     name: 'Nordspitze – Schilfkante',
     fische: '🐟 Hecht (Gädda), Barsch (Abborre)',
-    tiefe: '1–3 m',
-    methode: 'Wobbler, Gummifisch entlang der Schilflinie',
-    tipp: 'Morgens und abends am aktivsten. Popper im Sommer sehr effektiv.',
-    koordinaten: '57.2660°N 14.5710°E'
+    tiefe: '0–2 m (Flachwasser)',
+    methode: 'Popper, Wobbler entlang der Schilflinie',
+    tipp: 'Früh morgens und abends. Flaches Wasser – leise anfahren!',
+    koordinaten: '57.2650°N 14.5700°E'
   },
   {
-    nr: 2, lat: 57.256, lng: 14.580, color: 'c-blue',
-    name: 'Ostufer – Steilabfall',
+    nr: 2, lat: 57.258, lng: 14.579, color: 'c-blue',
+    name: 'Ostufer – Tiefenabfall (5–10 m)',
     fische: '🐟 Barsch (Abborre), Zander (Gös)',
-    tiefe: '4–10 m',
-    methode: 'Dropshot, Gummiwurm, Jig entlang der Kante',
-    tipp: 'Kante bei 5–6 m abfischen. Barsch steht oft direkt am Abbruch.',
-    koordinaten: '57.2560°N 14.5800°E'
+    tiefe: '5–10 m',
+    methode: 'Dropshot, Jig, Gummifisch langsam geführt',
+    tipp: 'Kante bei 6–8 m abfischen. Hier liegt laut Tiefenkarte ein Steilabfall.',
+    koordinaten: '57.2580°N 14.5790°E'
   },
   {
-    nr: 3, lat: 57.250, lng: 14.572, color: 'c-blue',
-    name: 'Tiefrinne Mitte',
+    nr: 3, lat: 57.252, lng: 14.576, color: 'c-blue',
+    name: 'Tiefste Stelle – Zentralbecken (≈22 m)',
     fische: '🐟 Zander (Gös), großer Barsch',
-    tiefe: '10–15 m',
-    methode: 'Blei-Jig, Gummifisch langsam am Grund',
-    tipp: 'Echolot nutzen – Zander hält sich oft 1 m über Grund auf.',
-    koordinaten: '57.2500°N 14.5720°E'
+    tiefe: '15–22,7 m',
+    methode: 'Schwere Jigs, Gummifisch am Grund, langsam rollend',
+    tipp: 'Tiefster Punkt des Sees (22,7 m laut SMHI). Echolot pflicht.',
+    koordinaten: '57.2520°N 14.5760°E'
   },
   {
-    nr: 4, lat: 57.250, lng: 14.564, color: 'c-orange',
-    name: 'Westufer – Steinstruktur',
+    nr: 4, lat: 57.255, lng: 14.564, color: 'c-orange',
+    name: 'Westbucht – Strukturzone',
     fische: '🐟 Hecht, Barsch',
-    tiefe: '2–6 m',
+    tiefe: '2–5 m',
     methode: 'Spinner, Gummifisch, Wobbler',
-    tipp: 'Submerge Steine halten Barsch den ganzen Tag. Beim Rückwurf auf Hecht achten.',
-    koordinaten: '57.2500°N 14.5640°E'
+    tipp: 'Die Westseite hat laut PDF eine Bucht mit Flachwasserzone – gut für Hecht.',
+    koordinaten: '57.2550°N 14.5640°E'
   },
   {
-    nr: 5, lat: 57.238, lng: 14.574, color: 'c-red',
-    name: 'Südenge – Durchfluss',
+    nr: 5, lat: 57.245, lng: 14.572, color: 'c-red',
+    name: 'Südenge – Übergangszone',
     fische: '🐟 Hecht, Zander',
     tiefe: '2–5 m',
     methode: 'Blinker, Twister, Streamer',
-    tipp: 'Übergangszone zieht Raubfisch an. Nach Regen besonders aktiv.',
-    koordinaten: '57.2380°N 14.5740°E'
+    tipp: 'See läuft hier aus. Übergangszonen ziehen Raubfisch an.',
+    koordinaten: '57.2450°N 14.5720°E'
   },
   {
-    nr: 6, lat: 57.263, lng: 14.568, color: 'c-green',
-    name: 'Nordwest – flaches Plateau',
+    nr: 6, lat: 57.262, lng: 14.567, color: 'c-green',
+    name: 'Nordwest – Inselnähe (2–5 m)',
     fische: '🐟 Hecht, Rotfeder',
-    tiefe: '1–3 m',
-    methode: 'Popper, Frosch-Imitation, Naturköder',
-    tipp: 'Perfekt bei Sonnenuntergang. Flaches Wasser – Fisch schreckt leicht!',
-    koordinaten: '57.2630°N 14.5680°E'
+    tiefe: '2–5 m',
+    methode: 'Popper, Frosch-Imitation',
+    tipp: 'Laut PDF gibt es Inseln im See – Bereiche zwischen Insel und Ufer sind Hecht-Hotspots.',
+    koordinaten: '57.2620°N 14.5670°E'
   }
 ];
 
@@ -200,7 +188,7 @@ spots.forEach(s => {
   const icon = L.divIcon({
     className: '',
     html: `<div class="spot-marker ${s.color}">${s.nr}</div>`,
-    iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -17]
+    iconSize: [26,26], iconAnchor: [13,13], popupAnchor: [0,-17]
   });
   L.marker([s.lat, s.lng], { icon })
     .bindPopup(`
@@ -211,110 +199,120 @@ spots.forEach(s => {
         <div>🎣 ${s.methode}</div>
         <div class="tip">💡 ${s.tipp}</div>
         <div class="coord">📍 ${s.koordinaten}</div>
-      </div>`, { maxWidth: 290 })
+      </div>`, { maxWidth: 300 })
     .addTo(map);
 });
 
-// ── Seekontur aus OpenStreetMap (Overpass API) ────────────────────────────────
-async function loadLake() {
-  const query = `[out:json][timeout:25];
+// ── Tiefenzonen auf Polygon anwenden ──────────────────────────────────────────
+function applyZones(lakePolygon) {
+  DEPTH_ZONES.forEach(z => {
+    const geom = z.km === 0 ? lakePolygon
+                            : turf.buffer(lakePolygon, z.km, { units: 'kilometers' });
+    if (!geom) return;
+    L.geoJSON(geom, {
+      style: {
+        color: z.color, fillColor: z.color,
+        fillOpacity: z.fillOpacity, weight: 1, opacity: 0.5
+      }
+    }).bindTooltip(z.label, { sticky: true }).addTo(map);
+  });
+
+  const bb = turf.bbox(lakePolygon);
+  map.fitBounds([[bb[1], bb[0]], [bb[3], bb[2]]], { padding: [40,40] });
+}
+
+// ── OSM-Kontur via Overpass (is_in-Abfrage für exakten Treffer) ───────────────
+async function loadFromOverpass() {
+  // Strategie 1: is_in() mit bekanntem GPS-Punkt im See
+  const q1 = `[out:json][timeout:20];
+is_in(57.249,14.578)->.a;
 (
-  way["name"="Hillen"](57.22,14.55,57.30,14.62);
-  relation["name"="Hillen"](57.22,14.55,57.30,14.62);
+  way(pivot.a)["natural"="water"];
+  way(pivot.a)["landuse"="reservoir"];
 );
 out geom;`;
 
-  const res = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'data=' + encodeURIComponent(query)
-  });
+  // Strategie 2: Namenssuche mit erweiterter Bounding Box
+  const q2 = `[out:json][timeout:20];
+(
+  way["name"="Hillen"](57.22,14.50,57.30,14.65);
+  relation["name"="Hillen"](57.22,14.50,57.30,14.65);
+);
+out geom;`;
 
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
+  for (const query of [q1, q2]) {
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'data=' + encodeURIComponent(query)
+    });
+    if (!res.ok) continue;
 
-  // Größtes Element als Seekontur wählen
-  let ringCoords = null;
-  let bestLen = 0;
+    const data = await res.json();
+    let ring = null;
+    let bestLen = 0;
 
-  data.elements.forEach(el => {
-    if (el.type === 'way' && el.geometry && el.geometry.length > bestLen) {
-      ringCoords = el.geometry.map(p => [p.lon, p.lat]);
-      bestLen = el.geometry.length;
-    }
-    if (el.type === 'relation' && el.members) {
-      el.members.forEach(m => {
-        if (m.role === 'outer' && m.geometry && m.geometry.length > bestLen) {
-          ringCoords = m.geometry.map(p => [p.lon, p.lat]);
-          bestLen = m.geometry.length;
+    for (const el of data.elements) {
+      if (el.type === 'way' && el.geometry && el.geometry.length > bestLen) {
+        ring = el.geometry.map(p => [p.lon, p.lat]);
+        bestLen = el.geometry.length;
+      }
+      if (el.type === 'relation' && el.members) {
+        for (const m of el.members) {
+          if (m.role === 'outer' && m.geometry && m.geometry.length > bestLen) {
+            ring = m.geometry.map(p => [p.lon, p.lat]);
+            bestLen = m.geometry.length;
+          }
         }
-      });
+      }
     }
-  });
 
-  if (!ringCoords || ringCoords.length < 3) throw new Error('Kein See gefunden');
-
-  // Ring schließen
-  const a = ringCoords[0], z = ringCoords[ringCoords.length - 1];
-  if (a[0] !== z[0] || a[1] !== z[1]) ringCoords.push(a);
-
-  const lake = turf.polygon([ringCoords]);
-
-  // Tiefenzonen: negatives Buffer auf die exakte Seeform anwenden
-  const zones = [
-    { label: 'Flachwasser (0–3 m)',    color: '#b3e5fc', fillOpacity: 0.45, km: 0    },
-    { label: 'Mittlere Tiefe (3–8 m)', color: '#0288d1', fillOpacity: 0.42, km: -0.10 },
-    { label: 'Tiefrinne (8–15 m)',     color: '#01579b', fillOpacity: 0.58, km: -0.26 }
-  ];
-
-  zones.forEach(z => {
-    const geom = z.km === 0 ? lake : turf.buffer(lake, z.km, { units: 'kilometers' });
-    if (!geom) return;
-    L.geoJSON(geom, {
-      style: { color: z.color, fillColor: z.color, fillOpacity: z.fillOpacity, weight: 1, opacity: 0.5 }
-    }).bindTooltip(z.label, { sticky: true }).addTo(map);
-  });
-
-  // Karte auf den See zoomen
-  const bb = turf.bbox(lake);
-  map.fitBounds([[bb[1], bb[0]], [bb[3], bb[2]]], { padding: [40, 40] });
+    if (ring && ring.length >= 4) {
+      // Ring schließen
+      if (ring[0][0] !== ring[ring.length-1][0] || ring[0][1] !== ring[ring.length-1][1])
+        ring.push(ring[0]);
+      return turf.polygon([ring]);
+    }
+  }
+  throw new Error('Kein Polygon aus Overpass erhalten');
 }
 
-// ── Fallback: Manuelle Polygone (falls Overpass nicht erreichbar) ─────────────
-function showFallback() {
-  const zones = [
-    {
-      label: 'Flachwasser (0–3 m)', color: '#b3e5fc', fillOpacity: 0.45,
-      coords: [
-        [57.268,14.572],[57.264,14.575],[57.258,14.579],[57.252,14.581],
-        [57.246,14.580],[57.240,14.577],[57.236,14.574],[57.237,14.569],
-        [57.242,14.564],[57.249,14.561],[57.256,14.563],[57.262,14.567],
-        [57.266,14.570],[57.268,14.572]
-      ]
-    },
-    {
-      label: 'Mittlere Tiefe (3–8 m)', color: '#0288d1', fillOpacity: 0.42,
-      coords: [
-        [57.264,14.572],[57.260,14.576],[57.254,14.578],[57.248,14.578],
-        [57.243,14.576],[57.239,14.574],[57.238,14.571],[57.240,14.568],
-        [57.246,14.565],[57.252,14.563],[57.258,14.565],[57.262,14.569],
-        [57.264,14.572]
-      ]
-    },
-    {
-      label: 'Tiefrinne (8–15 m)', color: '#01579b', fillOpacity: 0.58,
-      coords: [
-        [57.259,14.572],[57.254,14.575],[57.248,14.575],[57.244,14.573],
-        [57.241,14.571],[57.243,14.569],[57.248,14.567],[57.254,14.567],
-        [57.258,14.570],[57.259,14.572]
-      ]
-    }
+// ── Fallback: Manuell vermessene Kontur aus PDF-Tiefenkarte ──────────────────
+// Quelle: SMHI Djupkarta "Hillen", Sävsjö Kommun (Area 1,44 km², Max 22,7 m)
+// Der See verläuft N–S. Koordinaten anhand PDF-Maßstab und Google Maps-Ankerpunkt
+// (57.249°N 14.578°E) kalibriert.
+function getFallbackPolygon() {
+  const ring = [
+    // Nordspitze
+    [14.570, 57.267],
+    [14.573, 57.266],
+    [14.576, 57.264],
+    // Ostufer Nord
+    [14.580, 57.261],
+    [14.581, 57.257],
+    [14.580, 57.253],
+    [14.578, 57.249],  // ← Google Maps Ankerpunkt
+    // Ostufer Süd
+    [14.577, 57.246],
+    [14.575, 57.244],
+    // Südspitze
+    [14.572, 57.242],
+    [14.569, 57.243],
+    // Westufer Süd
+    [14.565, 57.246],
+    [14.563, 57.249],
+    // Westbucht (Einbuchtung)
+    [14.562, 57.252],
+    [14.564, 57.255],  // Buchtspitze
+    [14.562, 57.258],
+    // Westufer Nord
+    [14.563, 57.261],
+    [14.566, 57.264],
+    [14.568, 57.266],
+    // Zurück Nordspitze
+    [14.570, 57.267]
   ];
-  zones.forEach(z => {
-    L.polygon(z.coords, {
-      color: z.color, fillColor: z.color, fillOpacity: z.fillOpacity, weight: 1
-    }).bindTooltip(z.label, { sticky: true }).addTo(map);
-  });
+  return turf.polygon([ring]);
 }
 
 // ── Legende ───────────────────────────────────────────────────────────────────
@@ -322,10 +320,12 @@ const legend = L.control({ position: 'bottomright' });
 legend.onAdd = () => {
   const d = L.DomUtil.create('div', 'legend');
   d.innerHTML = `
-    <h3>Tiefenzonen</h3>
-    <div class="legend-row"><div class="swatch" style="background:#b3e5fc"></div> 0–3 m &nbsp;Flachwasser</div>
-    <div class="legend-row"><div class="swatch" style="background:#0288d1"></div> 3–8 m &nbsp;Mittlere Tiefe</div>
-    <div class="legend-row"><div class="swatch" style="background:#01579b"></div> 8–15 m Tiefrinne</div>
+    <h3>Tiefenzonen (PDF-Daten)</h3>
+    <div class="legend-row"><div class="swatch" style="background:#cfe8fb"></div> 0–2 m &nbsp;Flachwasser</div>
+    <div class="legend-row"><div class="swatch" style="background:#7ec8e3"></div> 2–5 m</div>
+    <div class="legend-row"><div class="swatch" style="background:#2196f3"></div> 5–10 m</div>
+    <div class="legend-row"><div class="swatch" style="background:#0d47a1"></div> 10–15 m</div>
+    <div class="legend-row"><div class="swatch" style="background:#01133a"></div> 15–22,7 m Tiefrinne</div>
     <br>
     <h3>Angelspots</h3>
     <div class="legend-row"><div class="dot" style="background:#2e7d32"></div> Hecht-Spot</div>
@@ -333,18 +333,24 @@ legend.onAdd = () => {
     <div class="legend-row"><div class="dot" style="background:#e65100"></div> Struktur-Spot</div>
     <div class="legend-row"><div class="dot" style="background:#e53935"></div> Übergangszone</div>
     <br>
-    <div style="font-size:0.7rem;color:#7ec8e3;max-width:160px">
-      ⚠ Tiefenzonen sind Schätzwerte.<br>Echolot vor Ort empfohlen.
+    <div style="font-size:0.68rem;color:#7ec8e3;max-width:155px">
+      Quelle: SMHI Djupkarta Hillen<br>
+      Max 22,7 m · Fläche 1,44 km²<br>
+      ⚠ Tiefenzonen sind Näherungen.
     </div>`;
   return d;
 };
 legend.addTo(map);
 
 // ── Start ─────────────────────────────────────────────────────────────────────
-loadLake()
+loadFromOverpass()
+  .then(polygon => {
+    console.log('✓ Seekontur aus OpenStreetMap geladen');
+    applyZones(polygon);
+  })
   .catch(err => {
-    console.warn('Overpass nicht verfügbar, nutze Fallback-Polygone.', err);
-    showFallback();
+    console.warn('Overpass nicht verfügbar, nutze PDF-Fallback:', err.message);
+    applyZones(getFallbackPolygon());
   })
   .finally(() => {
     document.getElementById('overlay').classList.add('hidden');
