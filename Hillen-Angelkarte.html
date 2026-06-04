@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hillen &amp; Rydasjön – Tiefenkarten 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #111820;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #cde;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0c2f4a, #185070);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.6);
+      flex-wrap: wrap;
+    }
+    header .icon { font-size: 1.6rem; }
+    header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.3px; }
+    header .sub {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: #7abcd8;
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    nav {
+      background: #0d2035;
+      display: flex;
+      border-bottom: 1px solid #1a3850;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #89b5cc;
+      padding: 10px 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav button:hover { color: #c8e8f8; background: rgba(255,255,255,0.04); }
+    nav button.active { color: #7ec8e3; border-bottom-color: #7ec8e3; font-weight: 600; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .lake-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px;
+    }
+
+    .lake-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #a8dcf0;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+    .lake-stats {
+      font-size: 0.78rem;
+      color: #5a8aa8;
+      margin-bottom: 20px;
+    }
+
+    .maps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .maps-grid { grid-template-columns: 1fr; }
+      header .sub { display: none; }
+    }
+
+    .map-card {
+      background: #0d1e2d;
+      border: 1px solid #1f3a52;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .map-card h3 {
+      padding: 9px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #7ec8e3;
+      background: #0a1826;
+      border-bottom: 1px solid #1a3348;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .map-card img {
+      width: 100%;
+      display: block;
+      background: #fff;
+    }
+
+    .info-bar {
+      background: #0a1826;
+      border: 1px solid #1a3348;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat label { font-size: 0.65rem; color: #5a7e96; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat span { font-size: 0.92rem; color: #c8e4f4; font-weight: 600; }
+
+    .legend-box {
+      margin-top: 16px;
+      background: #0a1826;
+      border: 1px solid #1a3348;
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .legend-box h4 {
+      font-size: 0.7rem;
+      color: #7ec8e3;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      color: #aac;
+    }
+    .swatch {
+      width: 22px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+
+    .note {
+      font-size: 0.72rem;
+      color: #4a7090;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    /* PDF download link */
+    .pdf-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 9px 16px;
+      background: #103852;
+      border: 1px solid #2a5870;
+      border-radius: 6px;
+      color: #7ec8e3;
+      font-size: 0.8rem;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .pdf-link:hover { background: #184a68; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="icon">🎣</span>
+  <div>
+    <h1>Hillen &amp; Rydasjön – Tiefenkarten</h1>
+  </div>
+  <div class="sub">
+    Quelle: SMHI Djupkarta · Sävsjö Kommun, Jönköpings Län<br>
+    Aufgestellt 2006 · Lodning 2006: Mikael Melle, Cybera
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('hillen', this)">🔵 Hillen</button>
+  <button onclick="showTab('rydasjon', this)">🔵 Rydasjön</button>
+</nav>
+
+<!-- ── HILLEN ─────────────────────────────────────────────────────────── -->
+<div id="tab-hillen" class="tab-content active">
+  <div class="lake-section">
+    <div class="lake-title">Hillen</div>
+    <div class="lake-stats">634865 · 142509 · Sävsjö Kommun, Jönköpings Län</div>
+
+    <div class="maps-grid">
+      <div class="map-card">
+        <h3>Übersicht &amp; Flachwasserzonen</h3>
+        <img src="tiefenkarte-1.png" alt="Hillen – Übersichtskarte mit Flachwasserzonen" />
+      </div>
+      <div class="map-card">
+        <h3>Tiefenkarte (alle Zonen)</h3>
+        <img src="tiefenkarte-2.png" alt="Hillen – Tiefenkarte mit Tiefenzonen" />
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <div class="stat">
+        <label>Maximaltiefe</label>
+        <span>22,7 m</span>
+      </div>
+      <div class="stat">
+        <label>Fläche</label>
+        <span>1,44 km²</span>
+      </div>
+      <div class="stat">
+        <label>Höhe ü. M.</label>
+        <span>204,8 m</span>
+      </div>
+      <div class="stat">
+        <label>Avrinningsomr.</label>
+        <span>099, Lagan</span>
+      </div>
+      <div class="stat">
+        <label>Topogr. Kartblad</label>
+        <span>5E NV</span>
+      </div>
+    </div>
+
+    <div class="legend-box">
+      <h4>Farblegende (Tiefenzonen)</h4>
+      <div class="legend-items">
+        <div class="legend-item"><div class="swatch" style="background:#d8eefa;border-color:#aaa"></div> ≤ 2 m (grau/weiß auf Karte)</div>
+        <div class="legend-item"><div class="swatch" style="background:#b3dcf4"></div> 2–5 m (hellblau)</div>
+        <div class="legend-item"><div class="swatch" style="background:#5aaee0"></div> 5–10 m (blau)</div>
+        <div class="legend-item"><div class="swatch" style="background:#2270b8"></div> 10–15 m (dunkelblau)</div>
+        <div class="legend-item"><div class="swatch" style="background:#0a2e6e"></div> 15–22,7 m (tiefblau/schwarz)</div>
+      </div>
+    </div>
+
+    <a class="pdf-link" href="Hillen-Rydsjon-Tiefenkarte.pdf" download>
+      ⬇ Original-PDF herunterladen (Hillen &amp; Rydasjön)
+    </a>
+
+    <p class="note">
+      Tiefenangaben in Meter. Abweichungen möglich. Tiefenangaben referenzieren die Wasseroberfläche bei
+      „Normalwasserstand". Aufgestellt 2006, Lodning 2006: Mikael Melle, Cybera.
+    </p>
+  </div>
+</div>
+
+<!-- ── RYDASJÖN ──────────────────────────────────────────────────────── -->
+<div id="tab-rydasjon" class="tab-content">
+  <div class="lake-section">
+    <div class="lake-title">Rydasjön</div>
+    <div class="lake-stats">634905 · 142438 · Sävsjö Kommun, Jönköpings Län</div>
+
+    <div class="maps-grid">
+      <div class="map-card">
+        <h3>Übersicht &amp; Flachwasserzonen</h3>
+        <img src="tiefenkarte-3.png" alt="Rydasjön – Übersichtskarte mit Flachwasserzonen" />
+      </div>
+      <div class="map-card">
+        <h3>Tiefenkarte (alle Zonen)</h3>
+        <img src="tiefenkarte-4.png" alt="Rydasjön – Tiefenkarte mit Tiefenzonen" />
+      </div>
+    </div>
+
+    <div class="info-bar">
+      <div class="stat">
+        <label>Maximaltiefe</label>
+        <span>7,6 m</span>
+      </div>
+      <div class="stat">
+        <label>Fläche</label>
+        <span>0,75 km²</span>
+      </div>
+      <div class="stat">
+        <label>Höhe ü. M.</label>
+        <span>206,4 m</span>
+      </div>
+      <div class="stat">
+        <label>Avr.-omr.-fläche</label>
+        <span>174,3 km²</span>
+      </div>
+      <div class="stat">
+        <label>Topogr. Kartblad</label>
+        <span>5E NV</span>
+      </div>
+    </div>
+
+    <div class="legend-box">
+      <h4>Farblegende (Tiefenzonen)</h4>
+      <div class="legend-items">
+        <div class="legend-item"><div class="swatch" style="background:#d8eefa;border-color:#aaa"></div> ≤ 2 m (grau/weiß auf Karte)</div>
+        <div class="legend-item"><div class="swatch" style="background:#b3dcf4"></div> 2–4 m (hellblau)</div>
+        <div class="legend-item"><div class="swatch" style="background:#5aaee0"></div> 4–6 m (blau)</div>
+        <div class="legend-item"><div class="swatch" style="background:#1a5caa"></div> 6–7,6 m (dunkelblau)</div>
+      </div>
+    </div>
+
+    <a class="pdf-link" href="Hillen-Rydsjon-Tiefenkarte.pdf" download>
+      ⬇ Original-PDF herunterladen (Hillen &amp; Rydasjön)
+    </a>
+
+    <p class="note">
+      Tiefenangaben in Meter. Abweichungen möglich. Aufgestellt 2006, Lodning 2006: Mikael Melle, Cybera.
+    </p>
+  </div>
+</div>
+
+<script>
+  function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
